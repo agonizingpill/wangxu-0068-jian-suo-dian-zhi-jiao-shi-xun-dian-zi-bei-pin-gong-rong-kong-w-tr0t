@@ -12,6 +12,8 @@ def seed(conn):
     rows=[]
     for index in range(50):
         shift=rng.gauss(0,.22)
-        rows.append((f"FIT-{index:03}",shift,rng.gauss(0,.20)+shift*.6,rng.gauss(0,.21)))
+        batch=f"LOT-{index//20+1:02}"
+        rows.append((f"FIT-{index:03}",shift,rng.gauss(0,.20)+shift*.6,rng.gauss(0,.21),batch))
     with conn.cursor() as cursor:
-        cursor.executemany("INSERT INTO accepted_hole_examples VALUES (%s,%s,%s,%s) ON CONFLICT DO NOTHING",rows)
+        cursor.executemany("INSERT INTO accepted_hole_examples(code,pitch_error,offset_error,depth_error,batch_code) "
+                           "VALUES (%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING",rows)

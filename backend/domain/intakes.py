@@ -30,6 +30,8 @@ def propose(conn,code,body,actor):
     rail(conn,code)
     stock_available(conn,body.spare_code)
     ranked=lookup(conn,code,body.estimate_id)
+    if ranked["status"]!="active" or ranked["sample_codes"] is None:
+        raise DomainError(409,"The compatibility snapshot is disabled or its sample provenance is unknown")
     candidate=next((row for row in ranked["candidates"] if row["spare_code"]==body.spare_code),None)
     if not candidate or not candidate["geometry_fit"] or not candidate["supports_load"]:
         raise DomainError(409,"Panel is outside the hole geometry or rated load allowance")
